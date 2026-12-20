@@ -1,0 +1,114 @@
+// swift-tools-version: 6.4
+
+import PackageDescription
+
+let package = Package(
+    name: "feed",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
+    products: [
+        .library(name: "Feed", targets: ["Feed"]),
+        .library(name: "Feed SQL", targets: ["Feed SQL"]),
+        .library(name: "Feed Schema", targets: ["Feed Schema"]),
+        .library(name: "Feed Store", targets: ["Feed Store"]),
+        .library(name: "Feed Test Support", targets: ["Feed Test Support"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Time", "IETF_RFC_3986"]),
+        .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/sql", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
+        .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
+        .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
+    ],
+    targets: [
+        .target(
+            name: "Feed",
+            dependencies: [
+                .product(name: "Interface", package: "interface"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "JSON Macros", package: "json"),
+                .product(name: "JSON Time", package: "json"),
+                .product(name: "JSON IETF RFC 3986", package: "json"),
+                .product(name: "Time", package: "time"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
+        .target(
+            name: "Feed SQL",
+            dependencies: [
+                .target(name: "Feed"),
+                .product(name: "SQL", package: "sql"),
+                .product(name: "SQL Macros", package: "sql"),
+            ]
+        ),
+        .target(
+            name: "Feed Schema",
+            dependencies: [
+                .product(name: "SQL", package: "sql"),
+                .product(name: "SQL Macros", package: "sql"),
+                .product(name: "SQL Migrations", package: "sql"),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+            ],
+            exclude: ["Migrations.lock"]
+        ),
+        .target(
+            name: "Feed Store",
+            dependencies: [
+                .target(name: "Feed"),
+                .target(name: "Feed SQL"),
+                .product(name: "SQL", package: "sql"),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+            ]
+        ),
+        .target(
+            name: "Feed Test Support",
+            dependencies: [
+                .target(name: "Feed"),
+                .product(name: "SQL Test Support", package: "sql"),
+            ]
+        ),
+        .testTarget(
+            name: "Feed Schema Tests",
+            dependencies: [
+                .target(name: "Feed Schema"),
+                .product(name: "SQL", package: "sql"),
+                .product(name: "SQL Migrations", package: "sql"),
+                .product(name: "SQL Test Support", package: "sql"),
+                .product(name: "File System", package: "file-system"),
+            ]
+        ),
+        .testTarget(
+            name: "Feed Store Tests",
+            dependencies: [
+                .target(name: "Feed"),
+                .target(name: "Feed Schema"),
+                .target(name: "Feed Store"),
+                .target(name: "Feed Test Support"),
+                .product(name: "SQLite", package: "sqlite"),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v6]
+)
+
+for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
+}
