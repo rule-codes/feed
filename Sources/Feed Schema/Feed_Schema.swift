@@ -13,11 +13,11 @@ extension Feed_Schema {
         migrator.register("Feed 1") { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
             _ = try connection.execute(
                 #sql(
-                    #"CREATE TABLE "entries" ("id" TEXT PRIMARY KEY, "source" TEXT NOT NULL, "time" TIMESTAMP WITH TIME ZONE NOT NULL, "title" TEXT NOT NULL, "author" TEXT NOT NULL, "address" TEXT)"#,
+                    #"CREATE TABLE "entries" ("id" TEXT NOT NULL, "source" TEXT NOT NULL, "time" TIMESTAMP WITH TIME ZONE NOT NULL, "title" TEXT NOT NULL, "author" TEXT NOT NULL, "address" TEXT, PRIMARY KEY ("source", "id"))"#,
                     as: Void.self
                 ).query
             )
-            _ = try connection.execute(#sql(#"CREATE INDEX "entries_newest" ON "entries" ("time", "id")"#, as: Void.self).query)
+            _ = try connection.execute(#sql(#"CREATE INDEX "entries_newest" ON "entries" ("time", "source", "id")"#, as: Void.self).query)
             _ = try connection.execute(#sql(#"CREATE INDEX "entries_source_newest" ON "entries" ("source", "time")"#, as: Void.self).query)
         }
         return migrator

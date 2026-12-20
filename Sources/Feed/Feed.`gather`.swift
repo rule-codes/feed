@@ -1,11 +1,11 @@
 extension Feed {
     public static func gather(
-        from sources: [Swift.String: Feed.Source],
+        from sources: [Feed.Source.Name: Feed.Source],
         into ledger: Feed.Ledger,
         limit: Cardinal = 100
     ) async throws(Feed.Refusal) -> Feed.Gathered {
         var recorded = 0
-        var refused: [Swift.String] = []
+        var refused: [Feed.Source.Name] = []
         for name in sources.keys.sorted() {
             guard let source = sources[name] else { continue }
             let since = try await ledger.latest(of: name)
@@ -16,11 +16,10 @@ extension Feed {
                 refused.append(name)
                 continue
             }
-            let newer = entries.filter { entry in since.map { entry.time > $0 } ?? true }
             try await ledger.record(
-                newer.map { Feed.Entry(id: $0.id, source: name, time: $0.time, title: $0.title, author: $0.author, address: $0.address) }
+                entries.map { Feed.Entry(id: $0.id, source: name, time: $0.time, title: $0.title, author: $0.author, address: $0.address) }
             )
-            recorded += newer.count
+            recorded += entries.count
         }
         return Feed.Gathered(recorded: Cardinal(Swift.UInt(recorded)), refused: refused)
     }

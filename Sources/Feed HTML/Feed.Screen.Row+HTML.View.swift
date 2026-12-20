@@ -22,7 +22,7 @@ extension Feed.Screen.Row: HTML.View {
                     }
                 }
                 HTML.p {
-                    HTML.span { source }.class("source")
+                    HTML.span { "\(source)" }.class("source")
                     " · "
                     HTML.span { author }.class("author")
                     " · "

@@ -13,7 +13,7 @@
                 }
                 return commits.map { commit in
                     Feed.Entry(
-                        id: commit.id.description,
+                        id: Feed.Entry.ID(commit.id.description),
                         source: Feed.Source.name(of: repository),
                         time: commit.time,
                         title: Swift.String(commit.message.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false).first ?? ""),
@@ -24,21 +24,21 @@
             })
         }
 
-        public static func name(of repository: Git.Repository) -> Swift.String {
-            "\(repository.owner.name)/\(repository.name)"
+        public static func name(of repository: Git.Repository) -> Feed.Source.Name {
+            Feed.Source.Name("\(repository.owner.name)/\(repository.name)")
         }
 
         public static func sources(
             of owner: Git.Hosting.Owner,
             hosting: Git.Hosting
-        ) async throws(Feed.Refusal) -> [Swift.String: Feed.Source] {
+        ) async throws(Feed.Refusal) -> [Feed.Source.Name: Feed.Source] {
             let repositories: [Git.Repository]
             do throws(Git.Hosting.Failure) {
                 repositories = try await hosting.repositories(of: owner)
             } catch {
                 throw .unavailable
             }
-            var sources: [Swift.String: Feed.Source] = [:]
+            var sources: [Feed.Source.Name: Feed.Source] = [:]
             for repository in repositories {
                 sources[name(of: repository)] = Feed.Source(repository: repository, hosting: hosting)
             }

@@ -24,6 +24,7 @@ extension Feed.Laws {
         Feed.Entry(id: "a2", source: "alpha", time: instant(1_767_225_720), title: "same moment", author: "ada", address: address("https://example.com/a2")),
         Feed.Entry(id: "b2", source: "beta", time: instant(1_767_225_720), title: "same moment", author: "edsger", address: address("https://example.com/b2")),
         Feed.Entry(id: "a3", source: "alpha", time: instant(1_767_225_780), title: "last", author: "ada", address: address("https://example.com/a3?x=1#y")),
+        Feed.Entry(id: "a1", source: "beta", time: instant(1_767_225_690), title: "same id, other source", author: "grace", address: nil),
     ]
 
     public static func violations(of entries: Feed.Entries, and ledger: Feed.Ledger) async -> [SQL_Test_Support::Laws.Violation] {
@@ -31,7 +32,7 @@ extension Feed.Laws {
         func newest(_ before: Feed.Position?, _ limit: Cardinal) async -> Feed.Page? {
             await laws.attempt("the feed is read") { () throws(Feed.Refusal) in try await entries.newest(before: before, limit: limit) }
         }
-        func latest(_ source: Swift.String) async -> Time.Instant?? {
+        func latest(_ source: Feed.Source.Name) async -> Time.Instant?? {
             await laws.attempt("the latest of a source is read") { () throws(Feed.Refusal) in try await ledger.latest(of: source) }
         }
         let empty = Feed.Page(entries: [], more: false)
@@ -42,9 +43,9 @@ extension Feed.Laws {
 
         await laws.attempt("the entries are recorded") { () throws(Feed.Refusal) in try await ledger.record(Self.entries) }
         await laws.attempt("the same entries are recorded again") { () throws(Feed.Refusal) in try await ledger.record(Self.entries.reversed()) }
-        let ordered = Self.entries.sorted { ($0.time, $0.id) > ($1.time, $1.id) }
+        let ordered = Self.entries.sorted { $0.position > $1.position }
         let all = await newest(nil, 10)
-        laws.expect("every source is in one order, newest first, then by id, each entry once and as it was given", all?.entries, ordered)
+        laws.expect("every source is in one order, newest first, then by source, then by id, each entry once and as it was given, and one id from two sources is two entries", all?.entries, ordered)
         laws.expect("a bound past the feed gives every entry and no more", all?.more, false)
 
         laws.expect("the newest come first, and the bound says more are left", await newest(nil, 2), .init(entries: Swift.Array(ordered.prefix(2)), more: true))

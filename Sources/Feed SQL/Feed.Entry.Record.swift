@@ -5,8 +5,8 @@ import SQL_Macros
 extension Feed.Entry {
     @Table("entries")
     public struct Record: SQL::SQL.Table, Swift.Sendable {
-        public let id: Swift.String
-        public let source: Swift.String
+        public let id: Feed.Entry.ID
+        public let source: Feed.Source.Name
         public let time: Time.Instant
         public let title: Swift.String
         public let author: Swift.String
@@ -44,17 +44,19 @@ extension SQL.Where where From == Feed.Entry.Record {
     package func before(_ position: Feed.Position?) -> Self {
         self.where {
             if let position {
-                $0.time <= position.time && ($0.time < position.time || $0.id < position.id)
+                $0.time <= position.time
+                    && ($0.time < position.time || $0.source < position.source
+                        || ($0.source.eq(position.source) && $0.id < position.id))
             }
         }
     }
 
-    package func of(_ source: Swift.String) -> Self {
+    package func of(_ source: Feed.Source.Name) -> Self {
         self.where { $0.source.eq(source) }
     }
 
     package func newest() -> SQL.SelectOf<From> {
-        self.order { ($0.time.desc(), $0.id.desc()) }
+        self.order { ($0.time.desc(), $0.source.desc(), $0.id.desc()) }
     }
 }
 
@@ -63,7 +65,7 @@ extension Feed.Entry.Record {
         Self.insert {
             records
         } existing: {
-            $0.id
+            ($0.source, $0.id)
         }
     }
 }

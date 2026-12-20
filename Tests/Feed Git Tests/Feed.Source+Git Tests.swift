@@ -28,7 +28,7 @@
                 repositories: { _ throws(Git.Hosting.Failure) in [alpha, beta] },
                 commits: { input throws(Git.Hosting.Failure) in
                     guard input.repository == alpha else { throw .unavailable }
-                    return commits.filter { commit in input.since.map { commit.time > $0 } ?? true }
+                    return commits.filter { commit in input.since.map { commit.time >= $0 } ?? true }
                 }
             )
         }
@@ -36,12 +36,12 @@
         @Test func `a repository is a source whose entries are its commits`() async throws {
             let source = Feed.Source(repository: Self.alpha, hosting: try Self.hosting())
             let entries = try await source.entries(since: nil, limit: 10)
-            #expect(entries.map(\.id) == [Swift.String(repeating: "a", count: 40), Swift.String(repeating: "b", count: 40)])
+            #expect(entries.map(\.id) == [Feed.Entry.ID(Swift.String(repeating: "a", count: 40)), Feed.Entry.ID(Swift.String(repeating: "b", count: 40))])
             #expect(entries.map(\.title) == ["Add feed", "First"])
             #expect(entries.map(\.author) == ["Ada", "Ada"])
             #expect(entries.map(\.time) == [Time.Instant(secondsSinceUnixEpoch: 200), Time.Instant(secondsSinceUnixEpoch: 100)])
             #expect(entries.map(\.source) == ["owner/alpha", "owner/alpha"])
-            let newer = try await source.entries(since: Time.Instant(secondsSinceUnixEpoch: 100), limit: 10)
+            let newer = try await source.entries(since: Time.Instant(secondsSinceUnixEpoch: 200), limit: 10)
             #expect(newer.map(\.title) == ["Add feed"])
         }
 

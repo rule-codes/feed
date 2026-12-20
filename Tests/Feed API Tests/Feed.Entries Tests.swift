@@ -14,7 +14,7 @@ import Testing
         try await Feed_Schema.install(database)
         try await Feed.Ledger { database }.record(Feed.Laws.entries)
         let entries = Feed.Entries { database }
-        let positions: [Feed.Position?] = [nil, Feed.Laws.entries[2].position, Feed.Position(time: Feed.Laws.entries[0].time, id: "a:1")]
+        let positions: [Feed.Position?] = [nil, Feed.Laws.entries[2].position, Feed.Position(time: Feed.Laws.entries[0].time, source: "al:pha/x", id: "a:1")]
         for before in positions {
             for limit: Cardinal in [0, 1, 3, 100] {
                 #expect(await HTTP.Law.answers(Feed.Entries.Newest.self, .init(before: before, limit: limit), as: entries))

@@ -17,23 +17,23 @@ import Testing
         let database = try SQLite.Database()
         try await Feed_Schema.install(database)
         let ledger = Feed.Ledger { database }
-        let asked = Mutex<[Swift.String: [Time.Instant?]]>([:])
-        func source(_ name: Swift.String, _ entries: [Feed.Entry]) -> Feed.Source {
+        let asked = Mutex<[Feed.Source.Name: [Time.Instant?]]>([:])
+        func source(_ name: Feed.Source.Name, _ entries: [Feed.Entry]) -> Feed.Source {
             Feed.Source(entries: { input throws(Feed.Refusal) in
                 asked.withLock { $0[name, default: []].append(input.since) }
-                return entries.filter { entry in input.since.map { entry.time > $0 } ?? true }
+                return entries.filter { entry in input.since.map { entry.time >= $0 } ?? true }
             })
         }
         let alpha = Feed.Laws.entries.filter { $0.source == "alpha" }
         let beta = Feed.Laws.entries.filter { $0.source == "beta" }
         let refusing = Feed.Source(entries: { _ throws(Feed.Refusal) in throw .unavailable })
-        let sources = ["alpha": source("alpha", alpha), "beta": source("beta", beta), "gamma": source("gamma", []), "delta": refusing]
+        let sources: [Feed.Source.Name: Feed.Source] = ["alpha": source("alpha", alpha), "beta": source("beta", beta), "gamma": source("gamma", []), "delta": refusing]
 
         let first = try await Feed.gather(from: sources, into: ledger)
         let second = try await Feed.gather(from: sources, into: ledger)
 
-        #expect(first == Feed.Gathered(recorded: 5, refused: ["delta"]))
-        #expect(second == Feed.Gathered(recorded: 0, refused: ["delta"]))
+        #expect(first == Feed.Gathered(recorded: 6, refused: ["delta"]))
+        #expect(second == Feed.Gathered(recorded: 2, refused: ["delta"]))
         #expect(
             asked.withLock { $0 } == [
                 "alpha": [nil, alpha.map(\.time).max()],
@@ -43,6 +43,25 @@ import Testing
         )
         let page = try await Feed.Entries { database }.newest(before: nil, limit: 10)
         #expect(Swift.Set(page.entries) == Swift.Set(Feed.Laws.entries))
+    }
+
+    @Test func `gather records an entry that arrives later with the newest time the ledger holds of its source`() async throws {
+        let database = try SQLite.Database()
+        try await Feed_Schema.install(database)
+        let ledger = Feed.Ledger { database }
+        let moment = Time.Instant(secondsSinceUnixEpoch: 1_000)
+        let early = Feed.Entry(id: "early", source: "s", time: moment, title: "early", author: "ada", address: nil)
+        let late = Feed.Entry(id: "late", source: "s", time: moment, title: "late", author: "ada", address: nil)
+        let given = Mutex<[Feed.Entry]>([early])
+        let source = Feed.Source(entries: { input throws(Feed.Refusal) in
+            given.withLock { entries in entries.filter { entry in input.since.map { entry.time >= $0 } ?? true } }
+        })
+        _ = try await Feed.gather(from: ["s": source], into: ledger)
+        given.withLock { $0.append(late) }
+        _ = try await Feed.gather(from: ["s": source], into: ledger)
+        let page = try await Feed.Entries { database }.newest(before: nil, limit: 10)
+        #expect(Swift.Set(page.entries.map(\.id)) == ["early", "late"])
+        #expect(page.entries.count == 2)
     }
 
     @Test func `gather names each entry by the source it came from`() async throws {

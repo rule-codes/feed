@@ -5,7 +5,7 @@ extension Feed {
     public struct Ledger: Ledger.Interface, Sendable {
         public protocol Interface {
             func record(_ entries: [Feed.Entry]) async throws(Feed.Refusal)
-            func latest(of source: Swift.String) async throws(Feed.Refusal) -> Time.Instant?
+            func latest(of source: Feed.Source.Name) async throws(Feed.Refusal) -> Time.Instant?
         }
     }
 }

@@ -28,10 +28,11 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/git", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
-        .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Time", "IETF_RFC_3986"]),
+        .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Time", "IETF_RFC_3986", "Tagged"]),
+        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
-        .package(url: "https://github.com/rule-codes/sql", branch: "main"),
+        .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["Tagged"]),
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
@@ -51,6 +52,8 @@ let package = Package(
                 .product(name: "JSON Macros", package: "json"),
                 .product(name: "JSON Time", package: "json"),
                 .product(name: "JSON IETF RFC 3986", package: "json"),
+                .product(name: "JSON Tagged", package: "json"),
+                .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
