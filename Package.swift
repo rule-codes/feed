@@ -19,9 +19,14 @@ let package = Package(
         .library(name: "Feed API", targets: ["Feed API"]),
         .library(name: "Feed View", targets: ["Feed View"]),
         .library(name: "Feed HTML", targets: ["Feed HTML"]),
+        .library(name: "Feed Git", targets: ["Feed Git"]),
         .library(name: "Feed Test Support", targets: ["Feed Test Support"]),
     ],
+    traits: [
+        .trait(name: "Git", description: "Feed Git: a repository is a Feed.Source, over Git.Hosting, and takes git")
+    ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/git", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Time", "IETF_RFC_3986"]),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
@@ -105,10 +110,25 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Feed Git",
+            dependencies: [
+                .target(name: "Feed"),
+                .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
+            ]
+        ),
+        .target(
             name: "Feed Test Support",
             dependencies: [
                 .target(name: "Feed"),
                 .product(name: "SQL Test Support", package: "sql"),
+            ]
+        ),
+        .testTarget(
+            name: "Feed Git Tests",
+            dependencies: [
+                .target(name: "Feed"),
+                .target(name: "Feed Git"),
+                .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
             ]
         ),
         .testTarget(
