@@ -73,4 +73,31 @@ import Testing
         let page = try await Feed.Entries { database }.newest(before: nil, limit: 10)
         #expect(page.entries.map(\.source) == ["named"])
     }
+
+    @Test func `a feed within names gives the entries of those sources and of the sources under them, and no others`() async throws {
+        let database = try SQLite.Database()
+        try await Feed_Schema.install(database)
+        let moment = Time.Instant(secondsSinceUnixEpoch: 1_000)
+        func entry(_ source: Feed.Source.Name) -> Feed.Entry {
+            Feed.Entry(id: "1", source: source, time: moment, title: "\(source)", author: "ada", address: nil)
+        }
+        let sources: [Feed.Source.Name] = ["owner", "owner/a", "owner/b", "ownership/c", "other/d", "o%/e"]
+        try await Feed.Ledger { database }.record(sources.map(entry))
+        func within(_ names: [Feed.Source.Name]) async throws -> Swift.Set<Feed.Source.Name> {
+            let page = try await Feed.Entries({ database }, within: { () throws(Feed.Refusal) in names }).newest(before: nil, limit: 10)
+            return Swift.Set(page.entries.map(\.source))
+        }
+        #expect(try await within(["owner"]) == ["owner", "owner/a", "owner/b"])
+        #expect(try await within(["owner", "other"]) == ["owner", "owner/a", "owner/b", "other/d"])
+        #expect(try await within(["o%"]) == ["o%/e"])
+        #expect(try await within(["owner/a"]) == ["owner/a"])
+        #expect(try await within([]) == [])
+    }
+
+    @Test func `a feed within names that cannot be read refuses`() async throws {
+        let database = try SQLite.Database()
+        try await Feed_Schema.install(database)
+        let entries = Feed.Entries({ database }, within: { () throws(Feed.Refusal) in throw .unavailable })
+        await #expect(throws: Feed.Refusal.unavailable) { try await entries.newest(before: nil, limit: 10) }
+    }
 }

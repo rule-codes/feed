@@ -25,7 +25,11 @@
         }
 
         public static func name(of repository: Git.Repository) -> Feed.Source.Name {
-            Feed.Source.Name("\(repository.owner.name)/\(repository.name)")
+            Feed.Source.Name("\(name(of: repository.owner))/\(repository.name)")
+        }
+
+        public static func name(of owner: Git.Hosting.Owner) -> Feed.Source.Name {
+            Feed.Source.Name(owner.name)
         }
 
         public static func sources(

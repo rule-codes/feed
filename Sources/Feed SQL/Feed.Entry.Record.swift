@@ -51,6 +51,19 @@ extension SQL.Where where From == Feed.Entry.Record {
         }
     }
 
+    package func within(_ names: [Feed.Source.Name]?) -> Self {
+        self.where { entry in
+            if let names {
+                names.reduce(SQL.Expression<Swift.Bool>("(1 = 0)", as: Swift.Bool.self)) { any, name in
+                    SQL.Expression(
+                        any || entry.source.eq(name)
+                            || SQL.Expression(entry.source.fragment, as: Swift.String.self).hasPrefix("\(name)/")
+                    )
+                }
+            }
+        }
+    }
+
     package func of(_ source: Feed.Source.Name) -> Self {
         self.where { $0.source.eq(source) }
     }

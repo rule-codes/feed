@@ -5,11 +5,26 @@ import SQL
 
 extension Feed.Entries {
     public init<Database: ISO.`9075`.Database>(_ database: @escaping @Sendable () async -> Database?) {
+        self.init(database, narrowed: { () throws(Feed.Refusal) in nil })
+    }
+
+    public init<Database: ISO.`9075`.Database>(
+        _ database: @escaping @Sendable () async -> Database?,
+        within names: @escaping @Sendable () async throws(Feed.Refusal) -> [Feed.Source.Name]
+    ) {
+        self.init(database, narrowed: { () throws(Feed.Refusal) in try await names() })
+    }
+
+    init<Database: ISO.`9075`.Database>(
+        _ database: @escaping @Sendable () async -> Database?,
+        narrowed names: @escaping @Sendable () async throws(Feed.Refusal) -> [Feed.Source.Name]?
+    ) {
         self.init(
             newest: { input throws(Feed.Refusal) in
+                let names = try await names()
                 guard let database = await database() else { throw .unavailable }
                 let page = try await database.read(as: Feed.Refusal.self) { connection throws(ISO.`9075`.Error) in
-                    try Feed.Entry.Record.all.before(input.before).newest().fetch.page(connection, limit: input.limit)
+                    try Feed.Entry.Record.all.within(names).before(input.before).newest().fetch.page(connection, limit: input.limit)
                 }
                 do throws(IETF.RFC.`3986`.Error) {
                     return Feed.Page(entries: try page.rows.map(Feed.Entry.init), more: page.more)

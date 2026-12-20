@@ -52,6 +52,11 @@
             }
         }
 
+        @Test func `a repository's source is named under its owner's name`() {
+            #expect(Feed.Source.name(of: Self.owner) == "owner")
+            #expect(Feed.Source.name(of: Self.alpha) == "owner/alpha")
+        }
+
         @Test func `the sources of an owner are named by owner and name`() async throws {
             let sources = try await Feed.Source.sources(of: Self.owner, hosting: try Self.hosting())
             #expect(sources.keys.sorted() == ["owner/alpha", "owner/beta"])
