@@ -10,6 +10,9 @@ Entries from any number of sources, held in one store and read as one feed, newe
 | `Feed SQL` | The one table, `entries`, and its conditions: before a position, of a source, newest first. |
 | `Feed Schema` | The one migrator, with `Migrations.lock`. |
 | `Feed Store` | `Feed.Entries` and `Feed.Ledger` over any ISO 9075 database. |
+| `Feed API` | Each operation of `Feed.Entries` as its one HTTP route (`GET /entries?before=<position>&limit=<n>`), its router and its failure. A position is written as the seconds of its time, a colon and its id. |
+| `Feed View` | `Feed.Screen`: the screen of a page of entries as one value built from the core values. Per row its title, source, author and time (and where it opens); and whether older entries are left. |
+| `Feed HTML` | Draws `Feed.Screen` as HTML: an ordered list of articles, the time as a `<time>` element, and a mark when older entries are left. |
 | `Feed Test Support` | The laws of the store, as one function over any answer of the two contracts, and the entries they record. |
 
 ## The contracts
@@ -29,3 +32,5 @@ Entries from any number of sources, held in one store and read as one feed, newe
 - The ledger holds the newest time of each source apart.
 - The store keeps these laws on SQLite. One statement orders the entries of every source; an index on time and id serves it, and one on source and time serves the latest of a source.
 - Gather asks a source for everything the first time, and afterwards only for what is newer than the ledger holds of it.
+- Every call sent through the in-process transport equals the store's answer called directly; each call reads back from its one HTTP form.
+- The screen shows each entry's title, source, author and time, and says whether older entries are left.

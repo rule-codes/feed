@@ -16,6 +16,9 @@ let package = Package(
         .library(name: "Feed SQL", targets: ["Feed SQL"]),
         .library(name: "Feed Schema", targets: ["Feed Schema"]),
         .library(name: "Feed Store", targets: ["Feed Store"]),
+        .library(name: "Feed API", targets: ["Feed API"]),
+        .library(name: "Feed View", targets: ["Feed View"]),
+        .library(name: "Feed HTML", targets: ["Feed HTML"]),
         .library(name: "Feed Test Support", targets: ["Feed Test Support"]),
     ],
     dependencies: [
@@ -27,6 +30,12 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
+        .package(url: "https://github.com/rule-codes/http", branch: "main"),
+        .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Either", "Interface", "JSON"]),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
+        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
+        .package(url: "https://github.com/rule-codes/html", branch: "main"),
     ],
     targets: [
         .target(
@@ -69,6 +78,33 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Feed API",
+            dependencies: [
+                .target(name: "Feed"),
+                .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "HTTP Router Interface", package: "http-router"),
+                .product(name: "HTTP Router JSON", package: "http-router"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+            ]
+        ),
+        .target(
+            name: "Feed View",
+            dependencies: [
+                .target(name: "Feed")
+            ]
+        ),
+        .target(
+            name: "Feed HTML",
+            dependencies: [
+                .target(name: "Feed"),
+                .target(name: "Feed View"),
+                .product(name: "HTML", package: "html"),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
+            ]
+        ),
+        .target(
             name: "Feed Test Support",
             dependencies: [
                 .target(name: "Feed"),
@@ -93,6 +129,37 @@ let package = Package(
                 .target(name: "Feed Store"),
                 .target(name: "Feed Test Support"),
                 .product(name: "SQLite", package: "sqlite"),
+            ]
+        ),
+        .testTarget(
+            name: "Feed API Tests",
+            dependencies: [
+                .target(name: "Feed"),
+                .target(name: "Feed API"),
+                .target(name: "Feed Schema"),
+                .target(name: "Feed Store"),
+                .target(name: "Feed Test Support"),
+                .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Router Interface", package: "http-router"),
+                .product(name: "SQLite", package: "sqlite"),
+            ]
+        ),
+        .testTarget(
+            name: "Feed View Tests",
+            dependencies: [
+                .target(name: "Feed"),
+                .target(name: "Feed View"),
+                .target(name: "Feed Test Support"),
+            ]
+        ),
+        .testTarget(
+            name: "Feed HTML Tests",
+            dependencies: [
+                .target(name: "Feed"),
+                .target(name: "Feed View"),
+                .target(name: "Feed HTML"),
+                .target(name: "Feed Test Support"),
+                .product(name: "HTML", package: "html"),
             ]
         ),
     ],
