@@ -17,6 +17,7 @@ import Testing
         let database = try SQLite.Database()
         try await Feed_Schema.install(database)
         let ledger = Feed.Ledger { database }
+        // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         let asked = Mutex<[Feed.Source.Name: [Time.Instant?]]>([:])
         func source(_ name: Feed.Source.Name, _ entries: [Feed.Entry]) -> Feed.Source {
             Feed.Source(entries: { input throws(Feed.Refusal) in
@@ -52,6 +53,7 @@ import Testing
         let moment = Time.Instant(secondsSinceUnixEpoch: 1_000)
         let early = Feed.Entry(id: "early", source: "s", time: moment, title: "early", author: "ada", address: nil)
         let late = Feed.Entry(id: "late", source: "s", time: moment, title: "late", author: "ada", address: nil)
+        // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         let given = Mutex<[Feed.Entry]>([early])
         let source = Feed.Source(entries: { input throws(Feed.Refusal) in
             given.withLock { entries in entries.filter { entry in input.since.map { entry.time >= $0 } ?? true } }
