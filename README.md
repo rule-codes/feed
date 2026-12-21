@@ -23,6 +23,7 @@ Entries from any number of sources, held in one store and read as one feed, newe
 - `Feed.Ledger.record(_:)` keeps entries. It may run twice with the same entries, and then holds each once, one per source and id. `Feed.Ledger.latest(of:)` is the time of the newest entry it holds of a source, or none.
 - `Feed.Source.entries(since:limit:)` answers at most `limit` entries not older than `since` (those at `since` included), or the newest when `since` is none.
 - `Feed.gather(from:into:)` takes the sources by name and a ledger. It asks each source only for what is not older than the ledger holds of it, records every entry the source gives (those at that moment included, since recording holds each once; `recorded` counts the entries given), under the name of the source it came from, and goes on past a source that refuses; it names those in its answer.
+- `Feed.gather(ofOwners:hosting:into:)`, in `Feed Git`, takes owners and a `Git.Hosting`: it gathers the sources of every owner it can read and names an owner it cannot read in `refused`, as it names a refused source.
 
 ## Laws
 

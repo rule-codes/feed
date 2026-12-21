@@ -61,5 +61,19 @@
             let sources = try await Feed.Source.sources(of: Self.owner, hosting: try Self.hosting())
             #expect(sources.keys.sorted() == ["owner/alpha", "owner/beta"])
         }
+
+        @Test func `an owner whose repositories cannot be read is named refused and the others are gathered`() async throws {
+            let hosting = Git.Hosting(
+                repositories: { input throws(Git.Hosting.Failure) in
+                    guard input.owner == Self.owner else { throw .unavailable }
+                    return [Self.alpha]
+                },
+                commits: { _ throws(Git.Hosting.Failure) in [] }
+            )
+            let broken = Git.Hosting.Owner(name: "broken")
+            let found = await Feed.Source.sources(of: [broken, Self.owner], hosting: hosting)
+            #expect(found.sources.keys.sorted() == ["owner/alpha"])
+            #expect(found.refused == ["broken"])
+        }
     }
 #endif
