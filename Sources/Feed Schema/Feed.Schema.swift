@@ -1,11 +1,14 @@
+public import Feed
 public import ISO_9075_Call_Level_Interface
 public import SQL
 import SQL_Macros
 public import SQL_Migrations
 
-public enum Feed_Schema {}
+extension Feed {
+    public enum Schema {}
+}
 
-extension Feed_Schema {
+extension Feed.Schema {
     public static func migrator<Database: ISO.`9075`.Database>(
         for database: Database.Type = Database.self
     ) -> SQL.Migrator<Database> {
@@ -24,7 +27,7 @@ extension Feed_Schema {
     }
 }
 
-extension Feed_Schema {
+extension Feed.Schema {
     public static func install<Database: ISO.`9075`.Database>(_ database: Database) async throws(SQL.Migrator<Database>.Error) {
         try await migrator(for: Database.self).migrate(database)
     }

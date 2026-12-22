@@ -69,6 +69,7 @@ let package = Package(
         .target(
             name: "Feed Schema",
             dependencies: [
+                .target(name: "Feed"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
                 .product(name: "SQL Migrations", package: "sql"),
@@ -137,6 +138,7 @@ let package = Package(
         .testTarget(
             name: "Feed Schema Tests",
             dependencies: [
+                .target(name: "Feed"),
                 .target(name: "Feed Schema"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Migrations", package: "sql"),

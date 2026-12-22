@@ -10,13 +10,13 @@ import Testing
 @Suite(.timeLimit(.minutes(1))) struct `Feed.Store Tests` {
     @Test func `the feed keeps its laws on SQLite`() async throws {
         let database = try SQLite.Database()
-        try await Feed_Schema.install(database)
+        try await Feed.Schema.install(database)
         #expect(await Feed.Laws.violations(of: Feed.Entries { database }, and: Feed.Ledger { database }) == [])
     }
 
     @Test func `gather asks each source only for what is newer than the ledger holds of it`() async throws {
         let database = try SQLite.Database()
-        try await Feed_Schema.install(database)
+        try await Feed.Schema.install(database)
         let ledger = Feed.Ledger { database }
         // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         let asked = Mutex<[Feed.Source.Name: [Time.Instant?]]>([:])
@@ -49,7 +49,7 @@ import Testing
 
     @Test func `gather records an entry that arrives later with the newest time the ledger holds of its source`() async throws {
         let database = try SQLite.Database()
-        try await Feed_Schema.install(database)
+        try await Feed.Schema.install(database)
         let ledger = Feed.Ledger { database }
         let moment = Time.Instant(secondsSinceUnixEpoch: 1_000)
         let early = Feed.Entry(id: "early", source: "s", time: moment, title: "early", author: "ada", address: nil)
@@ -69,7 +69,7 @@ import Testing
 
     @Test func `gather names each entry by the source it came from`() async throws {
         let database = try SQLite.Database()
-        try await Feed_Schema.install(database)
+        try await Feed.Schema.install(database)
         let given = Feed.Laws.entries[0]
         let source = Feed.Source(entries: { _ throws(Feed.Refusal) in [given] })
         _ = try await Feed.gather(from: ["named": source], into: Feed.Ledger { database })
@@ -79,7 +79,7 @@ import Testing
 
     @Test func `a feed within names gives the entries of those sources and of the sources under them, and no others`() async throws {
         let database = try SQLite.Database()
-        try await Feed_Schema.install(database)
+        try await Feed.Schema.install(database)
         let moment = Time.Instant(secondsSinceUnixEpoch: 1_000)
         func entry(_ source: Feed.Source.Name) -> Feed.Entry {
             Feed.Entry(id: "1", source: source, time: moment, title: "\(source)", author: "ada", address: nil)
@@ -99,7 +99,7 @@ import Testing
 
     @Test func `a feed within names that cannot be read refuses`() async throws {
         let database = try SQLite.Database()
-        try await Feed_Schema.install(database)
+        try await Feed.Schema.install(database)
         let entries = Feed.Entries({ database }, within: { () throws(Feed.Refusal) in throw .unavailable })
         await #expect(throws: Feed.Refusal.unavailable) { try await entries.newest(before: nil, limit: 10) }
     }

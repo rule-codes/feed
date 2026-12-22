@@ -12,7 +12,7 @@ import Testing
 @Suite(.timeLimit(.minutes(1))) struct `Feed.Entries Tests` {
     @Test func `every call sent through the transport equals the store's answer called directly`() async throws {
         let database = try SQLite.Database()
-        try await Feed_Schema.install(database)
+        try await Feed.Schema.install(database)
         try await Feed.Ledger { database }.record(Feed.Laws.entries)
         let entries = Feed.Entries { database }
         let positions: [Feed.Position?] = [nil, Feed.Laws.entries[2].position, Feed.Position(time: Feed.Laws.entries[0].time, source: "al:pha/x", id: "a:1")]
