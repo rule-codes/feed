@@ -42,6 +42,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
         .package(url: "https://github.com/rule-codes/html", branch: "main"),
+        .package(url: "https://github.com/rule-codes/source", branch: "main"),
     ],
     targets: [
         .target(
@@ -153,6 +154,8 @@ let package = Package(
                 .target(name: "Feed Schema"),
                 .target(name: "Feed Store"),
                 .target(name: "Feed Test Support"),
+                .product(name: "Interface", package: "interface"),
+                .product(name: "Source", package: "source"),
                 .product(name: "SQLite", package: "sqlite"),
                 .product(name: "SQLite SQL", package: "sqlite"),
             ]
@@ -166,6 +169,7 @@ let package = Package(
                 .target(name: "Feed Store"),
                 .target(name: "Feed Test Support"),
                 .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Router", package: "http-router"),
                 .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "SQLite", package: "sqlite"),
                 .product(name: "SQLite SQL", package: "sqlite"),

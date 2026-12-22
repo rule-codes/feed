@@ -75,5 +75,14 @@
             #expect(found.sources.keys.sorted() == ["owner/alpha"])
             #expect(found.refused == ["broken"])
         }
+
+        @Test func `gather records what the owners' repositories hold and names those it could not read`() async throws {
+            let ledger = Feed.Ledger(
+                record: { _ throws(Feed.Refusal) in },
+                latest: { _ throws(Feed.Refusal) in nil }
+            )
+            let gathered = try await Feed.gather(ofOwners: [Self.owner], hosting: try Self.hosting(), into: ledger)
+            #expect(gathered == Feed.Gathered(recorded: 2, refused: ["owner/beta"]))
+        }
     }
 #endif

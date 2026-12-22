@@ -16,7 +16,7 @@
                         id: Feed.Entry.ID(commit.id.description),
                         source: Feed.Source.name(of: repository),
                         time: commit.time,
-                        title: Swift.String(commit.message.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false).first ?? ""),
+                        title: Swift.String(commit.message.prefix { $0 != "\n" }),
                         author: commit.author.name,
                         address: nil
                     )

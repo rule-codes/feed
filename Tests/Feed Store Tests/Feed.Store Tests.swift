@@ -2,8 +2,10 @@ import Feed
 import Feed_Schema
 import Feed_Store
 import Feed_Test_Support
+import Interface
 import SQLite
 import SQLite_SQL
+import Source
 import Synchronization
 import Testing
 
@@ -102,5 +104,21 @@ import Testing
         try await Feed.Schema.install(database)
         let entries = Feed.Entries({ database }, within: { () throws(Feed.Refusal) in throw .unavailable })
         await #expect(throws: Feed.Refusal.unavailable) { try await entries.newest(before: nil, limit: 10) }
+    }
+
+    @Test func `a database without the feed's tables refuses`() async throws {
+        let database = try SQLite.Database()
+        await #expect(throws: Feed.Refusal.unavailable) {
+            try await Feed.Entries { database }.newest(before: nil, limit: 10)
+        }
+    }
+
+    @Test func `an operation that is not implemented refuses as unavailable`() {
+        let error = Interface.Unimplemented.Error(
+            interface: "Feed.Entries",
+            operation: "newest",
+            location: Source.Location(fileID: "Module/File.swift", filePath: "/Module/File.swift", line: 3, column: 1)
+        )
+        #expect(Feed.Refusal.unimplemented(error) == .unavailable)
     }
 }

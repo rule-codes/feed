@@ -82,3 +82,6 @@ extension Feed.Entry.Record {
         }
     }
 }
+
+extension Feed.Entry.Record: Swift.Equatable {}
+extension Feed.Entry.Record: Swift.Hashable {}

@@ -4,6 +4,7 @@ import Feed_Schema
 import Feed_Store
 import Feed_Test_Support
 import HTTP
+import HTTP_Router
 import HTTP_Router_Interface
 import SQLite
 import SQLite_SQL
@@ -31,5 +32,16 @@ import Testing
                 with: Feed.Entries.router
             )
         )
+    }
+
+    @Test func `a client that cannot reach the server or cannot read its answer refuses`() async {
+        struct Unreachable: Swift.Error {}
+        let unreachable = Feed.Entries(sending: { _ throws(Unreachable) -> HTTP.Router.Response in throw Unreachable() })
+        let unreadable = Feed.Entries(sending: { _ throws(Never) -> HTTP.Router.Response in .blank })
+        for entries in [unreachable, unreadable] {
+            await #expect(throws: Feed.Refusal.unavailable) {
+                try await entries.newest(before: nil, limit: 1)
+            }
+        }
     }
 }

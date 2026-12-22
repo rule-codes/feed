@@ -28,7 +28,9 @@
             var refused: [Feed.Source.Name] = []
             for owner in owners {
                 do throws(Feed.Refusal) {
-                    sources.merge(try await self.sources(of: owner, hosting: hosting)) { first, _ in first }
+                    for (name, source) in try await self.sources(of: owner, hosting: hosting) {
+                        sources[name] = source
+                    }
                 } catch {
                     refused.append(name(of: owner))
                 }
