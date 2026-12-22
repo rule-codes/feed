@@ -6,6 +6,7 @@ import Feed_Test_Support
 import HTTP
 import HTTP_Router_Interface
 import SQLite
+import SQLite_SQL
 import Testing
 
 @Suite(.timeLimit(.minutes(1))) struct `Feed.Entries Tests` {

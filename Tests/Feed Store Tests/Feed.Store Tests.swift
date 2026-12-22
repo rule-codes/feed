@@ -3,6 +3,7 @@ import Feed_Schema
 import Feed_Store
 import Feed_Test_Support
 import SQLite
+import SQLite_SQL
 import Synchronization
 import Testing
 

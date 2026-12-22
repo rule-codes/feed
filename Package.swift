@@ -152,6 +152,7 @@ let package = Package(
                 .target(name: "Feed Store"),
                 .target(name: "Feed Test Support"),
                 .product(name: "SQLite", package: "sqlite"),
+                .product(name: "SQLite SQL", package: "sqlite"),
             ]
         ),
         .testTarget(
@@ -165,6 +166,7 @@ let package = Package(
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "SQLite", package: "sqlite"),
+                .product(name: "SQLite SQL", package: "sqlite"),
             ]
         ),
         .testTarget(
