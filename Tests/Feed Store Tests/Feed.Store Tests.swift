@@ -132,6 +132,22 @@ import Testing
         }
     }
 
+    @Test func `a ledger over a database without the feed's tables refuses`() async throws {
+        let database = try SQLite.Database()
+        let ledger = Feed.Ledger { database }
+        await #expect(throws: Feed.Refusal.unavailable) { try await ledger.record(Feed.Laws.entries) }
+        await #expect(throws: Feed.Refusal.unavailable) { try await ledger.latest(of: "alpha") }
+    }
+
+    @Test func `a database that is not there refuses every call but the record of no entries`() async throws {
+        let entries = Feed.Entries { () -> SQLite.Database? in nil }
+        let ledger = Feed.Ledger { () -> SQLite.Database? in nil }
+        await #expect(throws: Feed.Refusal.unavailable) { try await entries.newest(before: nil, limit: 10) }
+        await #expect(throws: Feed.Refusal.unavailable) { try await ledger.record(Feed.Laws.entries) }
+        await #expect(throws: Feed.Refusal.unavailable) { try await ledger.latest(of: "alpha") }
+        try await ledger.record([])
+    }
+
     @Test func `an operation that is not implemented refuses as unavailable`() {
         let error = Interface.Unimplemented.Error(
             interface: "Feed.Entries",
