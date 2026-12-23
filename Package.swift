@@ -32,7 +32,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
-        .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["Tagged"]),
+        .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["Interface", "Tagged"]),
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
@@ -84,6 +84,7 @@ let package = Package(
                 .target(name: "Feed"),
                 .target(name: "Feed SQL"),
                 .product(name: "SQL", package: "sql"),
+                .product(name: "SQL Interface", package: "sql"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
             ]
         ),
