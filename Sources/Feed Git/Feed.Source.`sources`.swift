@@ -1,5 +1,6 @@
 #if Git
     public import Feed
+    public import Git
     public import Git_Hosting
 
     extension Feed.Source {

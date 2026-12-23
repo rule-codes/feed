@@ -119,6 +119,7 @@ let package = Package(
             name: "Feed Git",
             dependencies: [
                 .target(name: "Feed"),
+                .product(name: "Git", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
             ]
         ),
@@ -134,6 +135,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Feed"),
                 .target(name: "Feed Git"),
+                .product(name: "Git", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
             ]
         ),

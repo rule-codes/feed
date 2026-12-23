@@ -1,6 +1,7 @@
 #if Git
     import Feed
     import Feed_Git
+    import Git
     import Git_Hosting
     import Testing
 
