@@ -41,16 +41,6 @@ extension Feed.Entry {
 }
 
 extension SQL.Where where From == Feed.Entry.Record {
-    package func before(_ position: Feed.Position?) -> Self {
-        self.where {
-            if let position {
-                $0.time <= position.time
-                    && ($0.time < position.time || $0.source < position.source
-                        || ($0.source.eq(position.source) && $0.id < position.id))
-            }
-        }
-    }
-
     package func within(_ names: [Feed.Source.Name]?) -> Self {
         self.where { entry in
             if let names {
@@ -66,10 +56,6 @@ extension SQL.Where where From == Feed.Entry.Record {
 
     package func of(_ source: Feed.Source.Name) -> Self {
         self.where { $0.source.eq(source) }
-    }
-
-    package func newest() -> SQL.SelectOf<From> {
-        self.order { ($0.time.desc(), $0.source.desc(), $0.id.desc()) }
     }
 }
 

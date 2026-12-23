@@ -24,7 +24,12 @@ extension Feed.Entries {
                 let names = try await names()
                 guard let database = await database() else { throw .unavailable }
                 let page = try await database.read(as: Feed.Refusal.self) { connection throws(ISO.`9075`.Error) in
-                    try Feed.Entry.Record.all.within(names).before(input.before).newest().fetch.page(connection, limit: input.limit)
+                    try Feed.Entry.Record.all.within(names).fetch.page(
+                        connection,
+                        by: { ($0.time.desc(), $0.source.desc()) },
+                        after: input.before.map { ($0.time, $0.source, $0.id) },
+                        limit: input.limit
+                    ).page
                 }
                 do throws(IETF.RFC.`3986`.Error) {
                     return Feed.Page(entries: try page.rows.map(Feed.Entry.init), more: page.more)

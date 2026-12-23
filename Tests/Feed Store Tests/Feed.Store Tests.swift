@@ -99,6 +99,25 @@ import Testing
         #expect(try await within([]) == [])
     }
 
+    @Test func `entries of two sources with one id and one time are each on a page of their own`() async throws {
+        let database = try SQLite.Database()
+        try await Feed.Schema.install(database)
+        let moment = Time.Instant(secondsSinceUnixEpoch: 1_000)
+        let sources: [Feed.Source.Name] = ["gamma", "beta", "alpha"]
+        try await Feed.Ledger { database }.record(sources.map { Feed.Entry(id: "1", source: $0, time: moment, title: "same", author: "ada", address: nil) })
+        let feed = Feed.Entries { database }
+        var walked: [Feed.Source.Name] = []
+        var more = true
+        var position: Feed.Position?
+        while more, walked.count < 10 {
+            let page = try await feed.newest(before: position, limit: 1)
+            walked += page.entries.map(\.source)
+            position = page.entries.last?.position
+            more = page.more
+        }
+        #expect(walked == sources)
+    }
+
     @Test func `a feed within names that cannot be read refuses`() async throws {
         let database = try SQLite.Database()
         try await Feed.Schema.install(database)

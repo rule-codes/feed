@@ -7,7 +7,7 @@ Entries from any number of sources, held in one store and read as one feed, newe
 | Target | Holds |
 | --- | --- |
 | `Feed` | The values (`Feed.Entry`, `Feed.Position`, `Feed.Page`, `Feed.Refusal`, `Feed.Gathered`) and three contracts, each an `@Interface`: `Feed.Entries`, what a client may ask; `Feed.Ledger`, what the store must do; `Feed.Source`, what anything that produces entries answers. `Feed.gather(from:into:)` brings the sources' new entries into a ledger. |
-| `Feed SQL` | The one table, `entries`, and its conditions: before a position, of a source, newest first. |
+| `Feed SQL` | The one table, `entries`, and its conditions: within names, of a source. |
 | `Feed Schema` | The one migrator, with `Migrations.lock`. |
 | `Feed Store` | `Feed.Entries` and `Feed.Ledger` over any ISO 9075 database; `Feed.Entries` also narrowed to the sources within some names. |
 | `Feed API` | Each operation of `Feed.Entries` as its one HTTP route (`GET /entries?before=<position>&limit=<n>`), its router and its failure. A position is written as the seconds of its time, the length in bytes of its source's name, the name and its id, each after a colon. |
@@ -29,7 +29,7 @@ Entries from any number of sources, held in one store and read as one feed, newe
 
 - An empty feed has no entries and no more; a ledger with no entries of a source holds no time of it.
 - Every source is read in one order, newest first, then by source, then by id, each entry once and as it was given, also when the same entries were recorded twice.
-- A bound past the feed gives every entry and says no more are left; a smaller bound gives the newest and says more are left; a bound of zero gives none and says more are left.
+- A bound past the feed gives every entry and says no more are left; a smaller bound gives the newest and says more are left; a bound of zero gives none, and no start of a next page.
 - The pages after each position walk every entry once, in order, also past two entries at the same moment; before the oldest entry there is nothing.
 - The ledger holds the newest time of each source apart.
 - A feed within names gives the entries of those sources and of the sources under them, and no others; within no name it gives none.
