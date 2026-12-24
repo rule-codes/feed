@@ -1,40 +1,103 @@
 # feed
 
-Entries from any number of sources, held in one store and read as one feed, newest first. A source is anything that produces entries: a repository's commits, a blog, a log. The store holds general entries, not the source's own records; a client asks the source for the detail of an entry when it opens one.
+Dated entries from many sources in one order: record them once, read the newest first
 
-## Layout
+Class: composition.
 
-| Target | Holds |
-| --- | --- |
-| `Feed` | The values (`Feed.Entry`, `Feed.Position`, `Feed.Page`, `Feed.Refusal`, `Feed.Gathered`) and three contracts, each an `@Interface`: `Feed.Entries`, what a client may ask; `Feed.Ledger`, what the store must do; `Feed.Source`, what anything that produces entries answers. `Feed.gather(from:into:)` brings the sources' new entries into a ledger. |
-| `Feed SQL` | The one table, `entries`, and its conditions: within names, of a source. |
-| `Feed Schema` | The one migrator, with `Migrations.lock`. |
-| `Feed Store` | `Feed.Entries` and `Feed.Ledger` over any ISO 9075 database; `Feed.Entries` also narrowed to the sources within some names. |
-| `Feed API` | Each operation of `Feed.Entries` as its one HTTP route (`GET /entries?before=<position>&limit=<n>`), its router and its failure. A position is written as the seconds of its time, the length in bytes of its source's name, the name and its id, each after a colon. |
-| `Feed View` | `Feed.Screen`: the screen of a page of entries as one value built from the core values. Per row its title, source, author and time (and where it opens); and whether older entries are left. |
-| `Feed HTML` | Draws `Feed.Screen` as HTML: an ordered list of articles, the time as a `<time>` element, and a mark when older entries are left. |
-| `Feed Test Support` | The laws of the store, as one function over any answer of the two contracts, and the entries they record. |
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
 
-## The contracts
+## Install
 
-- An entry has an id (`Feed.Entry.ID`), the name of its source (`Feed.Source.Name`), a time, a title, an author and an optional address (a URI). Its source and its id together name it in the whole feed: the same id from two sources is two entries.
-- `Feed.Entries.newest(before:limit:)` answers a page of at most `limit` entries, newest first, and says whether more are left. Entries of every source are in one order: by time, then by source, then by id. The position of an entry is that triple, and the next page starts after the last entry's position.
-- `Feed.Entries` over a database, narrowed `within` names, answers only the entries of a source that is one of those names or lies under one (its name, a slash and more). The names are asked at each call, so a client's narrowing follows what it holds now. A repository's source lies under its owner's name (`Feed.Source.name(of:)`, in `Feed Git`).
-- `Feed.Ledger.record(_:)` keeps entries. It may run twice with the same entries, and then holds each once, one per source and id. `Feed.Ledger.latest(of:)` is the time of the newest entry it holds of a source, or none.
-- `Feed.Source.entries(since:limit:)` answers at most `limit` entries not older than `since` (those at `since` included), or the newest when `since` is none.
-- `Feed.gather(from:into:)` takes the sources by name and a ledger. It asks each source only for what is not older than the ledger holds of it, records every entry the source gives (those at that moment included, since recording holds each once; `recorded` counts the entries given), under the name of the source it came from, and goes on past a source that refuses; it names those in its answer.
-- `Feed.gather(ofOwners:hosting:into:)`, in `Feed Git`, takes owners and a `Git.Hosting`: it gathers the sources of every owner it can read and names an owner it cannot read in `refused`, as it names a refused source.
+- `.package(url: "https://github.com/rule-codes/feed", branch: "main")`
+- `.product(name: "Feed", package: "feed")`
+- `.product(name: "Feed SQL", package: "feed")`
+- `.product(name: "Feed Schema", package: "feed")`
+- `.product(name: "Feed Store", package: "feed")`
+- `.product(name: "Feed API", package: "feed")`
+- `.product(name: "Feed View", package: "feed")`
+- `.product(name: "Feed HTML", package: "feed")`
+- `.product(name: "Feed Git", package: "feed")`, which needs `traits: ["Git"]` on the `.package` line
+- `.product(name: "Feed Test Support", package: "feed")`
+
+## Products
+
+- `Feed` (library)
+- `Feed SQL` (library)
+- `Feed Schema` (library)
+- `Feed Store` (library)
+- `Feed API` (library)
+- `Feed View` (library)
+- `Feed HTML` (library)
+- `Feed Git` (library)
+- `Feed Test Support` (library)
+
+## Traits
+
+- `Git`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Feed
+
+- `Feed` (enum)
+- `Feed.Entries` (struct)
+- `Feed.Entries.Interface` (protocol)
+- `Feed.Entry` (struct)
+- `Feed.Entry.ID` (typealias)
+- `Feed.Gathered` (struct)
+- `Feed.Ledger` (struct)
+- `Feed.Ledger.Interface` (protocol)
+- `Feed.Page` (struct)
+- `Feed.Position` (struct)
+- `Feed.Refusal` (enum)
+- `Feed.Source` (struct)
+- `Feed.Source.Interface` (protocol)
+- `Feed.Source.Name` (typealias)
+
+### Feed_SQL
+
+- `Feed.Entry.Record` (struct)
+
+### Feed_Schema
+
+- `Feed.Schema` (enum)
+
+### Feed_Store
+
+- `Feed.Entries.Context` (typealias)
+
+### Feed_Test_Support
+
+- `Feed.Laws` (enum)
+
+### Feed_View
+
+- `Feed.Screen` (struct)
+- `Feed.Screen.Row` (struct)
+
+## Operations
+
+### `Feed.Entries`
+
+- `newest(before:limit:)`: `GET /`
+
+### `Feed.Ledger`
+
+- `record(_:)`
+- `latest(of:)`
+
+### `Feed.Source`
+
+- `entries(since:limit:)`
 
 ## Laws
 
-- An empty feed has no entries and no more; a ledger with no entries of a source holds no time of it.
-- Every source is read in one order, newest first, then by source, then by id, each entry once and as it was given, also when the same entries were recorded twice.
-- A bound past the feed gives every entry and says no more are left; a smaller bound gives the newest and says more are left; a bound of zero gives none, and no start of a next page.
-- The pages after each position walk every entry once, in order, also past two entries at the same moment; before the oldest entry there is nothing.
-- The ledger holds the newest time of each source apart.
-- A feed within names gives the entries of those sources and of the sources under them, and no others; within no name it gives none.
-- The store keeps these laws on SQLite. One statement orders the entries of every source; an index on time, source and id serves it, and one on source and time serves the latest of a source.
-- Gather asks a source for everything the first time, and afterwards only for what is not older than the ledger holds of it; an entry that arrives later with the newest time the ledger holds is recorded too.
-- The same id from two sources gives two entries, and recording both twice keeps two.
-- Every call sent through the in-process transport equals the store's answer called directly; each call reads back from its one HTTP form.
-- The screen shows each entry's title, source, author and time, and says whether older entries are left.
+- `Feed.Laws.violations(of:and:)`
