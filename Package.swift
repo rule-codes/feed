@@ -40,7 +40,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Either", "Interface", "JSON"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
-        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
         .package(url: "https://github.com/rule-codes/html", branch: "main"),
         .package(url: "https://github.com/rule-codes/source", branch: "main"),
     ],
@@ -112,7 +111,6 @@ let package = Package(
                 .target(name: "Feed View"),
                 .product(name: "HTML", package: "html"),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
-                .product(name: "Calendar Gregorian", package: "calendar"),
             ]
         ),
         .target(
@@ -194,6 +192,7 @@ let package = Package(
                 .target(name: "Feed HTML"),
                 .target(name: "Feed Test Support"),
                 .product(name: "HTML", package: "html"),
+                .product(name: "Time", package: "time"),
             ]
         ),
     ],
