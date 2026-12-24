@@ -33,7 +33,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["Interface", "Tagged"]),
-        .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
+        .package(url: "https://github.com/rule-codes/iso-9075-3", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
@@ -74,7 +74,7 @@ let package = Package(
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
                 .product(name: "SQL Migrations", package: "sql"),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "ISO 9075-3", package: "iso-9075-3"),
             ],
             exclude: ["Migrations.lock"]
         ),
@@ -85,7 +85,7 @@ let package = Package(
                 .target(name: "Feed SQL"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Interface", package: "sql"),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "ISO 9075-3", package: "iso-9075-3"),
             ]
         ),
         .target(
