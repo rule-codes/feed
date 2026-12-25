@@ -1,6 +1,8 @@
 public import Feed
+import Product_Macro
 
 extension Feed.Screen {
+    @Memberwise
     public struct Row: Swift.Hashable, Swift.Sendable {
         public let id: Feed.Entry.ID
         public let title: Swift.String
@@ -8,22 +10,6 @@ extension Feed.Screen {
         public let author: Swift.String
         public let time: Time.Instant
         public let address: IETF.RFC.`3986`.URI?
-
-        public init(
-            id: Feed.Entry.ID,
-            title: Swift.String,
-            source: Feed.Source.Name,
-            author: Swift.String,
-            time: Time.Instant,
-            address: IETF.RFC.`3986`.URI?
-        ) {
-            self.id = id
-            self.title = title
-            self.source = source
-            self.author = author
-            self.time = time
-            self.address = address
-        }
     }
 }
 

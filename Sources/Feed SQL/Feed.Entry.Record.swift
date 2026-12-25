@@ -1,42 +1,18 @@
 public import Feed
+import Optic
 public import SQL
 import SQL_Macros
 
 extension Feed.Entry {
     @Table("entries")
+    @Mapped(Feed.Entry.self)
     public struct Record: SQL::SQL.Table, Swift.Sendable {
         public let id: Feed.Entry.ID
         public let source: Feed.Source.Name
         public let time: Time.Instant
         public let title: Swift.String
         public let author: Swift.String
-        public let address: Swift.String?
-    }
-}
-
-extension Feed.Entry.Record {
-    package init(_ entry: Feed.Entry) {
-        self.init(
-            id: entry.id,
-            source: entry.source,
-            time: entry.time,
-            title: entry.title,
-            author: entry.author,
-            address: entry.address?.value
-        )
-    }
-}
-
-extension Feed.Entry {
-    package init(_ record: Record) throws(IETF.RFC.`3986`.Error) {
-        self.init(
-            id: record.id,
-            source: record.source,
-            time: record.time,
-            title: record.title,
-            author: record.author,
-            address: try record.address.map { address throws(IETF.RFC.`3986`.Error) in try IETF.RFC.`3986`.URI(address) }
-        )
+        @Convert(IETF.RFC.`3986`.URI.column) public let address: Swift.String?
     }
 }
 

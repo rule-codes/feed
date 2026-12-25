@@ -42,6 +42,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/html", branch: "main"),
         .package(url: "https://github.com/rule-codes/source", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
+        .package(url: "https://github.com/rule-codes/optic", branch: "main"),
     ],
     targets: [
         .target(
@@ -56,6 +58,7 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -64,6 +67,8 @@ let package = Package(
                 .target(name: "Feed"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
+                .product(name: "Optic", package: "optic"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),
         .target(
@@ -101,7 +106,8 @@ let package = Package(
         .target(
             name: "Feed View",
             dependencies: [
-                .target(name: "Feed")
+                .target(name: "Feed"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(

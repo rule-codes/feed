@@ -19,8 +19,8 @@ extension Feed.Entries.Newest: SQL.Coordinating {
                 limit: asked.limit
             ).page
         }
-        do throws(IETF.RFC.`3986`.Error) {
-            return Feed.Page(entries: try page.rows.map(Feed.Entry.init), more: page.more)
+        do throws(SQL.Unreadable) {
+            return Feed.Page(entries: try page.rows.map { row throws(SQL.Unreadable) in try row.value() }, more: page.more)
         } catch {
             throw .unavailable
         }
