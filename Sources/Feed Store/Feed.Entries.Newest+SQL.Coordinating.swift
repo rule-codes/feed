@@ -10,7 +10,7 @@ extension Feed.Entries.Newest: SQL.Coordinating {
         over database: some ISO.`9075`.`3`.Database,
         in narrowed: Feed.Entries.Context
     ) async throws(Feed.Refusal) -> Feed.Page {
-        let names = try await narrowed()
+        let names = try await narrowed?()
         let page = try await database.read(as: Feed.Refusal.self) { connection throws(ISO.`9075`.`3`.Error) in
             try Feed.Entry.Record.all.within(names).fetch.page(
                 connection,
