@@ -1,6 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Feed
+    import Feed_SQL
     import Feed_Store
     import ISO_9075_3
     import SQL
@@ -26,9 +27,10 @@
 
         @Test
         func `Feed.Entries.init(_:within:) allocates 3`() {
-            // CEILING: as Feed.Entries.init(_:), and the context keeps the narrowing names.
+            // CEILING: as Feed.Entries.init(_:), and the context keeps the narrowed entries.
+            let entries = Feed.Entry.Record.all.where { $0.isWithin("owner") }
             Self.record("Feed.Entries.init(_:within:)", expected: 3) {
-                Benchmark.consume(Feed.Entries({ Self.feedStoreDatabase }, within: { () throws(Feed.Refusal) in [] }))
+                Benchmark.consume(Feed.Entries({ Self.feedStoreDatabase }, within: entries))
             }
         }
 
@@ -43,7 +45,7 @@
             // CEILING: the statement is built and rendered for each call, and the recording database keeps it.
             let database = SQL.Recording()
             await Self.record("Feed.Entries.Newest.answer(_:over:in:)", expected: 107) {
-                _ = try? await Feed.Entries.Newest.answer(.init(before: nil, limit: 10), over: database, in: nil)
+                _ = try? await Feed.Entries.Newest.answer(.init(before: nil, limit: 10), over: database, in: Feed.Entry.Record.all)
             }
         }
 

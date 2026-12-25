@@ -16,20 +16,15 @@ extension Feed.Entry {
     }
 }
 
-extension SQL.Where where From == Feed.Entry.Record {
-    package func within(_ names: [Feed.Source.Name]?) -> Self {
-        self.where { entry in
-            if let names {
-                names.reduce(SQL.Expression<Swift.Bool>("(1 = 0)", as: Swift.Bool.self)) { any, name in
-                    SQL.Expression(
-                        any || entry.source.eq(name)
-                            || SQL.Expression(entry.source.fragment, as: Swift.String.self).hasPrefix("\(name)/")
-                    )
-                }
-            }
-        }
+extension Feed.Entry.Record.Definition {
+    public func isWithin(_ name: some SQL.Query.Expression<Swift.String>) -> some SQL.Query.Expression<Swift.Bool> {
+        let own = SQL.Expression(source.fragment, as: Swift.String.self)
+        let under = SQL.Expression("\(name) || '/'", as: Swift.String.self)
+        return SQL.Expression(own.eq(name) || own.substr(1, under.length()).eq(under))
     }
+}
 
+extension SQL.Where where From == Feed.Entry.Record {
     package func of(_ source: Feed.Source.Name) -> Self {
         self.where { $0.source.eq(source) }
     }

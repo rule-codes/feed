@@ -158,6 +158,7 @@ let package = Package(
             name: "Feed Store Tests",
             dependencies: [
                 .target(name: "Feed"),
+                .target(name: "Feed SQL"),
                 .target(name: "Feed Schema"),
                 .target(name: "Feed Store"),
                 .target(name: "Feed Test Support"),

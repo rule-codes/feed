@@ -1,8 +1,10 @@
 import Feed
+import Feed_SQL
 import Feed_Schema
 import Feed_Store
 import Feed_Test_Support
 import Interface
+import SQL
 import SQLite
 import SQLite_SQL
 import Source
@@ -89,7 +91,10 @@ import Testing
         let sources: [Feed.Source.Name] = ["owner", "owner/a", "owner/b", "ownership/c", "other/d", "o%/e"]
         try await Feed.Ledger { database }.record(sources.map(entry))
         func within(_ names: [Feed.Source.Name]) async throws -> Swift.Set<Feed.Source.Name> {
-            let page = try await Feed.Entries({ database }, within: { () throws(Feed.Refusal) in names }).newest(before: nil, limit: 10)
+            let followed = names.reduce(into: Feed.Entry.Record.none) { (any: inout SQL.Where<Feed.Entry.Record>, name) in
+                any = any.or(Feed.Entry.Record.where { $0.isWithin("\(name)") })
+            }
+            let page = try await Feed.Entries({ database }, within: followed).newest(before: nil, limit: 10)
             return Swift.Set(page.entries.map(\.source))
         }
         #expect(try await within(["owner"]) == ["owner", "owner/a", "owner/b"])
@@ -116,13 +121,6 @@ import Testing
             more = page.more
         }
         #expect(walked == sources)
-    }
-
-    @Test func `a feed within names that cannot be read refuses`() async throws {
-        let database = try SQLite.Database()
-        try await Feed.Schema.install(database)
-        let entries = Feed.Entries({ database }, within: { () throws(Feed.Refusal) in throw .unavailable })
-        await #expect(throws: Feed.Refusal.unavailable) { try await entries.newest(before: nil, limit: 10) }
     }
 
     @Test func `a database without the feed's tables refuses`() async throws {
