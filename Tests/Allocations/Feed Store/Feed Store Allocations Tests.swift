@@ -45,7 +45,7 @@
             // CEILING: the statement is built and rendered for each call, and the recording database keeps it.
             let database = SQL.Recording()
             await Self.record("Feed.Entries.Newest.answer(_:over:in:)", expected: 107) {
-                _ = try? await Feed.Entries.Newest.answer(.init(before: nil, limit: 10), over: database, in: Feed.Entry.Record.all)
+                do { _ = try await Feed.Entries.Newest.answer(.init(before: nil, limit: 10), over: database, in: Feed.Entry.Record.all) } catch {}
             }
         }
 
@@ -54,7 +54,7 @@
             // CEILING: the records and the statement are built and rendered for each call, and the recording database keeps it.
             let database = SQL.Recording()
             await Self.record("Feed.Ledger.Record.answer(_:over:in:)", expected: 106) {
-                try? await Feed.Ledger.Record.answer(.init([Self.feedStoreEntry]), over: database, in: ())
+                do { try await Feed.Ledger.Record.answer(.init([Self.feedStoreEntry]), over: database, in: ()) } catch {}
             }
         }
 
@@ -64,7 +64,7 @@
             let database = SQL.Recording()
             try await database.read { connection throws(ISO.`9075`.`3`.Error) in
                 Self.record("Feed.Ledger.Latest.answer(_:_:in:)", expected: 34) {
-                    _ = try? Feed.Ledger.Latest.answer(.init(of: "alpha"), connection, in: ())
+                    do { _ = try Feed.Ledger.Latest.answer(.init(of: "alpha"), connection, in: ()) } catch {}
                 }
             }
         }
