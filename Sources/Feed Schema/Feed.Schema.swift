@@ -16,7 +16,7 @@ extension Feed.Schema {
         migrator.register("Feed 1") { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) in
             _ = try connection.execute(
                 #sql(
-                    #"CREATE TABLE "entries" ("id" TEXT NOT NULL, "source" TEXT NOT NULL, "time" TIMESTAMP WITH TIME ZONE NOT NULL, "title" TEXT NOT NULL, "author" TEXT NOT NULL, "address" TEXT, PRIMARY KEY ("source", "id"))"#,
+                    #"CREATE TABLE "entries" ("id" TEXT COLLATE \#(ISO.`9075`.`2`.Keyword.codePointCollation) NOT NULL, "source" TEXT COLLATE \#(ISO.`9075`.`2`.Keyword.codePointCollation) NOT NULL, "time" TIMESTAMP WITH TIME ZONE NOT NULL, "title" TEXT NOT NULL, "author" TEXT NOT NULL, "address" TEXT, PRIMARY KEY ("source", "id"))"#,
                     as: Void.self
                 ).query
             )

@@ -67,6 +67,30 @@ extension Feed.Laws {
         laws.expect("the ledger holds the newest time of a source", await latest("alpha"), .some(instant(1_767_225_780)))
         laws.expect("the ledger holds each source apart", await latest("beta"), .some(instant(1_767_225_720)))
         laws.expect("a source with no entries has no time", await latest("gamma"), .some(nil))
+
+        let spelled: [Feed.Entry] = ["b", "B", "a-c", "ab", "a/b", "é", "z"].flatMap { (name: Swift.String) in
+            ["x", "X", "x-1"].map { (id: Feed.Entry.ID) in
+                Feed.Entry(id: id, source: Feed.Source.Name(name), time: instant(1_000), title: "spelled", author: "ada", address: nil)
+            }
+        }
+        await laws.attempt("entries of names that differ in case and punctuation are recorded") { () throws(Feed.Refusal) in
+            try await ledger.record(spelled)
+        }
+        var named: [Feed.Entry] = []
+        var after = ordered.last?.position
+        var steps = 0
+        while steps <= spelled.count {
+            steps += 1
+            guard let page = await newest(after, 1) else { break }
+            named += page.entries
+            guard page.more, let last = page.entries.last else { break }
+            after = last.position
+        }
+        laws.expect(
+            "names and ids of one moment are ordered by code point, as positions are, and pages walk each once",
+            named,
+            spelled.sorted { $0.position > $1.position }
+        )
         return laws.violations
     }
 }
