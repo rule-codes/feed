@@ -60,7 +60,11 @@ extension Feed.Laws {
             position = last.position
         }
         laws.expect("pages after each position walk every entry once, in order", walked, ordered)
-        laws.expect("a page of two starts after an entry at the same moment", await newest(ordered[1].position, 1), .init(entries: [ordered[2]], more: true))
+        laws.expect(
+            "a page of two starts after an entry at the same moment",
+            await newest(ordered.dropFirst().first?.position, 1),
+            .init(entries: Swift.Array(ordered.dropFirst(2).prefix(1)), more: true)
+        )
         laws.expect("before the oldest there is nothing", await newest(ordered.last?.position, 10), empty)
         laws.expect("a bound of zero gives no entry, and no start of a next page", await newest(nil, 0), empty)
 

@@ -3,8 +3,10 @@ import Feed_SQL
 import Feed_Schema
 import Feed_Store
 import Feed_Test_Support
+import ISO_9075_3
 import Interface
 import SQL
+import SQL_Macros
 import SQLite
 import SQLite_SQL
 import Source
@@ -128,6 +130,19 @@ import Testing
         await #expect(throws: Feed.Refusal.unavailable) {
             try await Feed.Entries { database }.newest(before: nil, limit: 10)
         }
+    }
+
+    @Test func `a page with an entry whose stored address is no address refuses`() async throws {
+        let database = try SQLite.Database()
+        try await Feed.Schema.install(database)
+        try await Feed.Ledger { database }.record(Feed.Laws.entries)
+        try await database.write { connection throws(ISO.`9075`.`3`.Error) in
+            try Feed.Entry.Record.all.of("beta").update { $0.address = #bind("http://[") }.execute(connection)
+        }
+        await #expect(throws: Feed.Refusal.unavailable) {
+            try await Feed.Entries { database }.newest(before: nil, limit: 10)
+        }
+        #expect(try await Feed.Ledger { database }.latest(of: "beta") == Feed.Laws.entries[3].time)
     }
 
     @Test func `a ledger over a database without the feed's tables refuses`() async throws {

@@ -4,10 +4,9 @@ extension Feed {
         into ledger: Feed.Ledger,
         limit: Cardinal = 100
     ) async throws(Feed.Refusal) -> Feed.Gathered {
-        var recorded = 0
+        var recorded: Cardinal = 0
         var refused: [Feed.Source.Name] = []
-        for name in sources.keys.sorted() {
-            guard let source = sources[name] else { continue }
+        for (name, source) in sources.sorted(by: { $0.key < $1.key }) {
             let since = try await ledger.latest(of: name)
             let entries: [Feed.Entry]
             do throws(Feed.Refusal) {
@@ -19,8 +18,8 @@ extension Feed {
             try await ledger.record(
                 entries.map { Feed.Entry(id: $0.id, source: name, time: $0.time, title: $0.title, author: $0.author, address: $0.address) }
             )
-            recorded += entries.count
+            recorded = recorded.add.saturating(Cardinal(Swift.UInt(entries.count)))
         }
-        return Feed.Gathered(recorded: Cardinal(Swift.UInt(recorded)), refused: refused)
+        return Feed.Gathered(recorded: recorded, refused: refused)
     }
 }

@@ -44,4 +44,23 @@ import Testing
             }
         }
     }
+
+    @Test func `a position is written as its seconds, the length of its source in bytes, its source and its id`() {
+        let position = Feed.Position(time: Time.Instant(secondsSinceUnixEpoch: -60), source: "z\u{FC}rich:a", id: "1:b")
+        #expect(position.description == "-60:9:z\u{FC}rich:a:1:b")
+        #expect(Feed.Position(position.description) == position)
+        let marked = Feed.Position(time: Time.Instant(secondsSinceUnixEpoch: 1), source: "\u{301}x", id: "\u{301}y")
+        #expect(Feed.Position(marked.description) == marked)
+        let blank = Feed.Position(time: Time.Instant(secondsSinceUnixEpoch: 0), source: "", id: "")
+        #expect(blank.description == "0:0::")
+        #expect(Feed.Position("0:0::") == blank)
+    }
+
+    @Test(arguments: [
+        "", "1", "1:5", "x:5:alpha:a1", "1:x:alpha:a1", "1:-1:alpha:a1", "1:5:alpha", "1:4:alpha:a1", "1:6:alpha:a1", "1:9223372036854775807:alpha:a1",
+        "9223372036854775808:5:alpha:a1",
+    ])
+    func `a text that is no position is refused`(text: Swift.String) {
+        #expect(Feed.Position(text) == nil)
+    }
 }
