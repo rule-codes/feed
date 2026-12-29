@@ -12,12 +12,12 @@ import Testing
 
 @Suite(
     .enabled(if: ProcessInfo.processInfo.environment["POSTGRES_HOST"] != nil),
-    .postgreSQL(configuration: .test),
+    .postgreSQL(),
     .timeLimit(.minutes(5))
 )
 struct `Feed.Store Tests` {
     static func installed() async throws -> PostgreSQL.Database {
-        let database = PostgreSQL.Test.Database.database
+        let database = try PostgreSQL.Test.Database.database
         try await Feed.Schema.install(database)
         return database
     }
