@@ -4,7 +4,7 @@ Dated entries from many sources in one order: record them once, read the newest 
 
 Class: composition.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -28,10 +28,6 @@ Module `Either` here has the same name as the one of pointfreeco/swift-prelude; 
 `.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
 
 Module `HTTP` here has the same name as the one of Zewo/zewo, and no alias is known to build both into one app.
-
-Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
-
-`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
 
 Module `Path` here has the same name as the one of mxcl/path.swift; to use both, write:
 
@@ -115,7 +111,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 ### `Feed.Entries`
 
-- `newest(before:limit:)`: `GET /`
+- `newest(before:limit:)`: `GET /entries`
 
 ### `Feed.Ledger`
 
