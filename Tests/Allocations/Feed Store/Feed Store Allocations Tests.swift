@@ -40,7 +40,7 @@
             Self.record("Feed.Ledger.init(_:)", expected: 4) { Benchmark.consume(Feed.Ledger { Self.feedStoreDatabase }) }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Feed.Entries.Newest.answer(_:over:in:) allocates 107`() async {
             // CEILING: the statement is built and rendered for each call, and the recording database keeps it.
             let database = SQL.Recording()
@@ -49,7 +49,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Feed.Ledger.Record.answer(_:over:in:) allocates 106`() async {
             // CEILING: the records and the statement are built and rendered for each call, and the recording database keeps it.
             let database = SQL.Recording()
@@ -58,7 +58,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Feed.Ledger.Latest.answer(_:_:in:) allocates 34`() async throws {
             // CEILING: the statement is built and rendered for each call, and the recording database keeps it.
             let database = SQL.Recording()

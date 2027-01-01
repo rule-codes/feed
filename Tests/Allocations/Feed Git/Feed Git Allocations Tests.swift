@@ -37,7 +37,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Feed.Source.sources of an owner allocates 3`() async {
             // CEILING: the repositories, the sources by name and each source's name are new.
             await Self.record("Feed.Source.sources(of: Git.Hosting.Owner, hosting: Git.Hosting)", expected: 3) {
@@ -45,7 +45,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Feed.Source.sources of owners allocates 4`() async {
             // CEILING: the sources by name, each source's name and the refused names are new.
             await Self.record("Feed.Source.sources(of: [Git.Hosting.Owner], hosting: Git.Hosting)", expected: 4) {
@@ -53,7 +53,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Feed.gather(ofOwners:hosting:into:limit:) allocates 5`() async {
             // CEILING: the sources, each source's name, the sorted names and the refused names are new.
             await Self.record("Feed.gather(ofOwners:hosting:into:limit:)", expected: 5) {

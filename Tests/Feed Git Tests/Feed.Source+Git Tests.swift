@@ -3,9 +3,10 @@
     import Feed_Git
     import Git
     import Git_Hosting
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1))) struct `Feed.Source+Git Tests` {
+    @Suite(.hang) struct `Feed.Source+Git Tests` {
         static let owner = Git.Hosting.Owner(name: "owner")
         static let alpha = Git.Repository(owner: owner, name: "alpha")
         static let beta = Git.Repository(owner: owner, name: "beta")

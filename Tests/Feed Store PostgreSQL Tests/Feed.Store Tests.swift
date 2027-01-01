@@ -8,12 +8,13 @@ import PostgreSQL
 import PostgreSQL_SQL
 import PostgreSQL_Test_Support
 import SQL
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite(
     .enabled(if: ProcessInfo.processInfo.environment["POSTGRES_HOST"] != nil),
     .postgreSQL(),
-    .timeLimit(.minutes(5))
+    .hang
 )
 struct `Feed.Store Tests` {
     static func installed() async throws -> PostgreSQL.Database {

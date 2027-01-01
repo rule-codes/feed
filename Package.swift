@@ -44,6 +44,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/source", branch: "main"),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/optic", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -141,6 +142,7 @@ let package = Package(
                 .target(name: "Feed Git"),
                 .product(name: "Git", package: "git", condition: .when(traits: ["Git"])),
                 .product(name: "Git Hosting", package: "git", condition: .when(traits: ["Git"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Git"])),
             ]
         ),
         .testTarget(
@@ -152,6 +154,7 @@ let package = Package(
                 .product(name: "SQL Migrations", package: "sql"),
                 .product(name: "SQL Test Support", package: "sql"),
                 .product(name: "File System", package: "file-system"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -169,6 +172,7 @@ let package = Package(
                 .product(name: "Source", package: "source"),
                 .product(name: "SQLite", package: "sqlite"),
                 .product(name: "SQLite SQL", package: "sqlite"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -184,6 +188,7 @@ let package = Package(
                 .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "SQLite", package: "sqlite"),
                 .product(name: "SQLite SQL", package: "sqlite"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(

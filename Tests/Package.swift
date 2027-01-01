@@ -15,6 +15,7 @@ let package = Package(
         .package(name: "feed", path: ".."),
         .package(url: "https://github.com/rule-codes/sql", branch: "main"),
         .package(url: "https://github.com/rule-codes/postgresql", branch: "main", traits: ["Socket"]),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .testTarget(
@@ -29,6 +30,7 @@ let package = Package(
                 .product(name: "PostgreSQL", package: "postgresql"),
                 .product(name: "PostgreSQL SQL", package: "postgresql"),
                 .product(name: "PostgreSQL Test Support", package: "postgresql"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Feed Store PostgreSQL Tests"
         )

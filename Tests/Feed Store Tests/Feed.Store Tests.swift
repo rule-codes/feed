@@ -10,10 +10,11 @@ import SQL_Macros
 import SQLite
 import SQLite_SQL
 import Source
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
-@Suite(.timeLimit(.minutes(1))) struct `Feed.Store Tests` {
+@Suite(.hang) struct `Feed.Store Tests` {
     @Test func `the feed keeps its laws on SQLite`() async throws {
         let database = try SQLite.Database()
         try await Feed.Schema.install(database)

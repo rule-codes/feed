@@ -13,7 +13,7 @@
             Self.record("Feed.Schema.migrator(for:)", expected: 2) { Benchmark.consume(Feed.Schema.migrator(for: SQL.Recording.self)) }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Feed.Schema.install(_:) allocates 35`() async {
             let database = SQL.Recording()
             // CEILING: the migrator renders and records each statement of the schema.

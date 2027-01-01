@@ -65,7 +65,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Feed.gather(from:into:limit:) allocates 3`() async {
             // CEILING: the sorted names, the refused names and the recorded entries are arrays.
             await Self.record("Feed.gather(from:into:limit:)", expected: 3) {

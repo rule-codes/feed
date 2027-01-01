@@ -8,9 +8,10 @@ import HTTP_Router
 import HTTP_Router_Interface
 import SQLite
 import SQLite_SQL
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.timeLimit(.minutes(1))) struct `Feed.Entries Tests` {
+@Suite(.hang) struct `Feed.Entries Tests` {
     @Test func `every call sent through the transport equals the store's answer called directly`() async throws {
         let database = try SQLite.Database()
         try await Feed.Schema.install(database)
