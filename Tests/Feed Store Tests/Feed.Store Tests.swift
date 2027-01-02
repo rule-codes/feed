@@ -21,6 +21,18 @@ import Testing
         #expect(await Feed.Laws.violations(of: Feed.Entries { database }, and: Feed.Ledger { database }) == [])
     }
 
+    @Test func `a source that filters by time keeps the laws of a source`() async {
+        let moment = Time.Instant(secondsSinceUnixEpoch: 1_767_225_720)
+        let source = Feed.Source(entries: { input throws(Feed.Refusal) in
+            let since = input.since
+            return Swift.Array(Feed.Laws.entries.filter { entry in since.map { entry.time >= $0 } ?? true }.prefix(Int(UInt(input.limit))))
+        })
+        #expect(await Feed.Laws.violations(of: source, since: nil, limit: 10) == [])
+        #expect(await Feed.Laws.violations(of: source, since: moment, limit: 2) == [])
+        let careless = Feed.Source(entries: { _ throws(Feed.Refusal) in Feed.Laws.entries })
+        #expect(await Feed.Laws.violations(of: careless, since: moment, limit: 2).count == 2)
+    }
+
     @Test func `gather asks each source only for what is newer than the ledger holds of it`() async throws {
         let database = try SQLite.Database()
         try await Feed.Schema.install(database)

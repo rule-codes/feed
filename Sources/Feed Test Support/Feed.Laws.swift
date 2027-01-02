@@ -98,3 +98,14 @@ extension Feed.Laws {
         return laws.violations
     }
 }
+
+extension Feed.Laws {
+    public static func violations(of source: Feed.Source, since: Time.Instant?, limit: Cardinal) async -> [SQL_Test_Support::Laws.Violation] {
+        let laws = SQL_Test_Support::Laws.Collector()
+        let read = await laws.attempt("the source is read") { () throws(Feed.Refusal) in try await source.entries(since: since, limit: limit) }
+        guard let entries = read else { return laws.violations }
+        laws.expect("a source gives no more entries than the limit", Cardinal(Swift.UInt(entries.count)) <= limit, true)
+        laws.expect("a source gives no entry older than since", entries.allSatisfy { entry in since.map { entry.time >= $0 } ?? true }, true)
+        return laws.violations
+    }
+}
