@@ -1,7 +1,7 @@
 public import Interface
 
 extension Feed {
-    public enum Refusal: Swift.String, Swift.Error, Swift.Hashable, Swift.Sendable {
+    public enum Refusal: Swift.String, Swift.Error, Swift.Hashable {
         case unavailable
     }
 }
